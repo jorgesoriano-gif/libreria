@@ -6,6 +6,8 @@ import com.utp.libreria.model.Catalogos;
 import com.utp.libreria.repository.ProductoRepository;
 import com.utp.libreria.service.*;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +21,7 @@ import java.util.List;
 /** M13 Órdenes de compra y M14 Recepción de mercadería (RF19 a RF21). Administrador e Inventario. */
 @Controller
 @RequestMapping("/compras")
+@PreAuthorize("hasAnyRole('ADMIN', 'INVENTARIO')")
 public class CompraController {
 
     private final CompraService servicio;
@@ -99,6 +102,9 @@ public class CompraController {
 
     @PostMapping("/confirmar")
     public String confirmar(Authentication auth, RedirectAttributes ra) {
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null) {
+            throw new AccessDeniedException("Sesión no válida.");
+        }
         try {
             List<CompraService.Linea> lineas = carrito.getItems().stream()
                     .map(i -> new CompraService.Linea(i.getProductoId(), i.getCantidad(), i.getCosto()))
@@ -132,6 +138,9 @@ public class CompraController {
 
     @PostMapping("/{id}/recepcionar")
     public String recepcionar(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null) {
+            throw new AccessDeniedException("Sesión no válida.");
+        }
         try {
             var orden = servicio.recepcionar(id, auth.getName());
             ra.addFlashAttribute("ok", "Orden " + orden.getNumero() + " recepcionada: el stock fue actualizado.");

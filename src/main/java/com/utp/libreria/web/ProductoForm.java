@@ -10,6 +10,7 @@ public class ProductoForm {
 
     @NotBlank(message = "El código es obligatorio.")
     @Size(max = 20, message = "El código admite hasta 20 caracteres.")
+    @Pattern(regexp = "^[A-Za-z0-9._-]+$", message = "El código solo admite letras, números, punto y guion.")
     private String codigo;
 
     @NotBlank(message = "El título es obligatorio.")

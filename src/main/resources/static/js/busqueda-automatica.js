@@ -26,10 +26,32 @@
             const tbody = tabla.querySelector('tbody');
             if (!tbody) return;
 
-            // Encontrar el contenedor o formulario de filtros cercano
-            const page = tabla.closest('#page') || document.body;
-            const filterForm = page.querySelector('.filters-bar') || page.querySelector('form[method="get"]');
+            // Encontrar el contenedor o formulario de filtros asociado a esta tabla
+            // Debe ser un formulario GET o un div de filtros, NUNCA un formulario POST de acción
+            let filterForm = null;
+            const tableCard = tabla.closest('.table-card');
+            if (tableCard) {
+                let prev = tableCard.previousElementSibling;
+                while (prev) {
+                    if (prev.matches && (prev.matches('form[method="get"]') || (prev.matches('.filters-bar') && !prev.matches('form[method="post"]')))) {
+                        filterForm = prev;
+                        break;
+                    }
+                    prev = prev.previousElementSibling;
+                }
+            }
+            if (!filterForm) {
+                const page = tabla.closest('#page') || document.body;
+                filterForm = page.querySelector('form[method="get"].filters-bar')
+                          || page.querySelector('form[method="get"]')
+                          || page.querySelector('div.filters-bar:not(form)');
+            }
             if (!filterForm) return;
+
+            // Ignorar bajo cualquier circunstancia formularios POST
+            if (filterForm.tagName === 'FORM' && (filterForm.method || '').toLowerCase() === 'post') {
+                return;
+            }
 
             // Inputs de búsqueda de texto
             const textInputs = filterForm.querySelectorAll('input[type="text"], input[name="q"], input[type="search"], #filtroQ, #q, #nro, #cliente, #filtroCategorias, #filtroUsuarios, #filtroCompras');
@@ -251,12 +273,14 @@
                 });
             });
 
-            // Evitar recarga completa si el usuario presiona Enter o hace clic en "Buscar"
-            filterForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                filtrarTablaEnVivo();
-                sincronizarConServidor();
-            });
+            // Evitar recarga completa si el usuario presiona Enter o hace clic en "Buscar" (solo en formularios GET)
+            if (filterForm.tagName === 'FORM' && (filterForm.method || '').toLowerCase() === 'get') {
+                filterForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    filtrarTablaEnVivo();
+                    sincronizarConServidor();
+                });
+            }
 
             // Ejecutar filtrado inicial si ya había valores cargados en el input
             let hayFiltroInicial = false;

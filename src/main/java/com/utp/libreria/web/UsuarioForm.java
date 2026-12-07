@@ -3,6 +3,7 @@ package com.utp.libreria.web;
 import com.utp.libreria.model.Usuario;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class UsuarioForm {
@@ -10,6 +11,7 @@ public class UsuarioForm {
 
     @NotBlank(message = "El usuario es obligatorio.")
     @Size(min = 3, max = 30, message = "El usuario debe tener de 3 a 30 caracteres.")
+    @Pattern(regexp = "^[A-Za-z0-9._-]+$", message = "El usuario solo admite letras, números, punto y guion.")
     private String usuario;
 
     @NotBlank(message = "El nombre es obligatorio.")
@@ -20,6 +22,7 @@ public class UsuarioForm {
     private Long rolId;
 
     /** Obligatoria al crear; al editar, vacía significa «no cambiar». */
+    @Size(max = 60, message = "La contraseña admite hasta 60 caracteres.")
     private String clave;
 
     private boolean activo = true;

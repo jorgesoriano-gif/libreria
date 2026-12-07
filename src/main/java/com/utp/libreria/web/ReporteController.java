@@ -7,6 +7,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import java.util.function.Supplier;
 /** M10 - Reportes (RF11, RF12). Solo Administrador. */
 @Controller
 @RequestMapping("/reportes")
+@PreAuthorize("hasRole('ADMIN')")
 public class ReporteController {
 
     private static final MediaType XLSX =

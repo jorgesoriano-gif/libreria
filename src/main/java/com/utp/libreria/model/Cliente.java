@@ -19,6 +19,9 @@ public class Cliente {
     @Column(length = 15)
     private String telefono;
 
+    @Column(length = 120)
+    private String correo;
+
     // --- getters y setters ---
     public Cliente() { }
     public Long getId() { return id; }
@@ -29,4 +32,6 @@ public class Cliente {
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
+    public String getCorreo() { return correo; }
+    public void setCorreo(String correo) { this.correo = correo; }
 }

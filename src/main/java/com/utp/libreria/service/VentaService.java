@@ -11,11 +11,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class VentaService {
 
     private static final Logger log = LoggerFactory.getLogger(VentaService.class);
+    private static final Set<String> COMPROBANTES_VALIDOS = Set.of("NOTA_VENTA", "BOLETA", "FACTURA");
+    private static final Set<String> METODOS_PAGO_VALIDOS = Set.of("EFECTIVO", "TARJETA", "YAPE_PLIN");
 
     /** Serializa el cálculo del correlativo entre ventas simultáneas. */
     private static final Object BLOQUEO_CORRELATIVO = new Object();
@@ -67,8 +70,17 @@ public class VentaService {
 
                 String tipoComp = (tipoComprobante != null && !tipoComprobante.isBlank())
                         ? tipoComprobante.trim().toUpperCase() : "NOTA_VENTA";
+                if (!COMPROBANTES_VALIDOS.contains(tipoComp)) {
+                    throw new NegocioException("Tipo de comprobante no válido.");
+                }
                 String metPago = (metodoPago != null && !metodoPago.isBlank())
                         ? metodoPago.trim().toUpperCase() : "EFECTIVO";
+                if (!METODOS_PAGO_VALIDOS.contains(metPago)) {
+                    throw new NegocioException("Método de pago no válido.");
+                }
+                if (montoPagado != null && montoPagado.signum() < 0) {
+                    throw new NegocioException("El monto pagado no puede ser negativo.");
+                }
 
                 if ("FACTURA".equals(tipoComp)) {
                     if (cliente == null || cliente.getDocumento() == null || cliente.getDocumento().trim().length() != 11) {

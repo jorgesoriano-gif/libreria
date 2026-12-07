@@ -14,7 +14,7 @@
     <form class="filters-bar" th:action="@{/clientes}" method="get">
         <div class="filter-field flex-grow">
             <label for="q">Búsqueda</label>
-            <input type="text" id="q" name="q" th:value="${q}" placeholder="Documento o nombre">
+            <input type="text" id="q" name="q" th:value="${q}" placeholder="Documento, nombre o correo">
         </div>
         <div class="filter-actions">
             <button class="btn btn-search" type="submit">Buscar</button>
@@ -29,6 +29,7 @@
                 <th>Documento (DNI/RUC)</th>
                 <th>Nombre / Razón social</th>
                 <th>Teléfono</th>
+                <th>Correo</th>
                 <th style="text-align: right;">Acciones</th>
             </tr>
             </thead>
@@ -37,12 +38,13 @@
                 <td th:text="${c.documento != null ? c.documento : '—'}"></td>
                 <td th:text="${c.nombre}" style="font-weight: 500;"></td>
                 <td th:text="${c.telefono != null ? c.telefono : '—'}"></td>
+                <td th:text="${c.correo != null ? c.correo : '—'}"></td>
                 <td style="text-align: right;">
                     <a class="btn-action-edit" th:href="@{/clientes/{id}/editar(id=${c.id})}">Editar</a>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(clientes)}">
-                <td colspan="4" style="text-align:center; padding: 20px; color: var(--text-muted);">
+                <td colspan="5" style="text-align:center; padding: 20px; color: var(--text-muted);">
                     No se encontraron clientes registrados.
                 </td>
             </tr>

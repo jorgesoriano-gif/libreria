@@ -4,6 +4,7 @@ import com.utp.libreria.model.Producto;
 import com.utp.libreria.model.Venta;
 import com.utp.libreria.repository.ProductoRepository;
 import com.utp.libreria.repository.VentaRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Controller
+@PreAuthorize("isAuthenticated()")
 public class HomeController {
 
     private final VentaRepository ventas;

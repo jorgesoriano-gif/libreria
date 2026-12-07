@@ -40,7 +40,9 @@ Spring Boot 4.1.2 + Thymeleaf + Spring Security + Spring Data JPA + MySQL (Gradl
 
 Sin MySQL (datos en memoria): `./gradlew bootRun --args="--spring.profiles.active=h2"`
 
-Pruebas: `./gradlew test` · Respaldo diario: `db/respaldo.sh`
+`DB_PASSWORD` es obligatoria con MySQL (`DB_USER` es `libreria_app` por defecto).
+
+Pruebas (H2 en memoria, sin MySQL): `./gradlew test` · Respaldo diario: `db/respaldo.sh`
 
 ## Usuarios iniciales
 | Usuario | Contraseña | Rol |

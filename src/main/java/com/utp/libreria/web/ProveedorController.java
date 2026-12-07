@@ -3,6 +3,8 @@ package com.utp.libreria.web;
 import com.utp.libreria.service.NegocioException;
 import com.utp.libreria.service.ProveedorService;
 import jakarta.validation.Valid;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /** M12 - Proveedores (RF18). Administrador e Inventario. */
 @Controller
 @RequestMapping("/proveedores")
+@PreAuthorize("hasAnyRole('ADMIN', 'INVENTARIO')")
 public class ProveedorController {
 
     private final ProveedorService servicio;
@@ -22,7 +25,8 @@ public class ProveedorController {
 
     @GetMapping
     public String lista(@RequestParam(defaultValue = "") String q, Model model) {
-        model.addAttribute("proveedores", servicio.buscar(q));
+        String cleanQ = StringUtils.left(StringUtils.normalizeSpace(q), 100);
+        model.addAttribute("proveedores", servicio.buscar(cleanQ));
         model.addAttribute("q", q);
         return "proveedores";
     }

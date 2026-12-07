@@ -23,7 +23,7 @@ abstract class PruebaBase {
     protected Producto crearProducto(int stock, String precio) {
         Producto p = new Producto();
         p.setCategoria(categoria());
-        p.setCodigo("TST-" + System.nanoTime() + "-" + SECUENCIA.incrementAndGet());
+        p.setCodigo("TST-" + (System.nanoTime() % 10_000_000_000L) + "-" + SECUENCIA.incrementAndGet());
         p.setTitulo("Producto de prueba");
         p.setPrecio(new BigDecimal(precio));
         p.setStock(stock);

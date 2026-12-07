@@ -46,6 +46,7 @@
             <tbody id="tablaProductos">
             <tr th:each="p : ${productos}"
                 th:id="'fila-prod-' + ${p.id}"
+                th:classappend="${!p.activo} ? 'row-inactivo'"
                 th:data-id="${p.id}"
                 th:data-codigo="${p.codigo}"
                 th:data-titulo="${p.titulo}"
@@ -68,7 +69,10 @@
                         <button type="button" class="btn-action-edit"
                                 onclick="abrirModalEditarDesdeBoton(this)">Editar</button>
                         <form th:action="@{/productos/{id}/estado(id=${p.id})}" method="post" style="margin:0; display:inline;">
-                            <button type="submit" class="btn-action-delete"
+                            <input type="hidden" name="q" th:value="${q}">
+                            <input type="hidden" name="categoria" th:value="${categoria}">
+                            <button type="submit"
+                                    th:class="${p.activo} ? 'btn-action-delete' : 'btn-action-activate'"
                                     th:title="${p.activo ? 'Desactivar producto' : 'Activar producto'}"
                                     th:text="${p.activo ? 'Eliminar' : 'Activar'}">Eliminar</button>
                         </form>

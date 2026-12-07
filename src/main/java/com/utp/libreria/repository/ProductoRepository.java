@@ -23,13 +23,13 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     /** Búsqueda por código, título, autor o categoría. cat = 0 significa todas. */
     @Query("""
            select p from Producto p
-           where (lower(p.codigo) like lower(concat('%', :q, '%'))
-                  or lower(p.titulo) like lower(concat('%', :q, '%'))
-                  or lower(coalesce(p.autor, '')) like lower(concat('%', :q, '%'))
-                  or lower(p.categoria.nombre) like lower(concat('%', :q, '%')))
+           where (lower(p.codigo) like lower(concat('%', coalesce(:q, ''), '%'))
+                  or lower(p.titulo) like lower(concat('%', coalesce(:q, ''), '%'))
+                  or lower(coalesce(p.autor, '')) like lower(concat('%', coalesce(:q, ''), '%'))
+                  or lower(p.categoria.nombre) like lower(concat('%', coalesce(:q, ''), '%')))
              and (:cat = 0 or p.categoria.id = :cat)
              and (:soloActivos = false or p.activo = true)
-           order by p.titulo
+           order by p.activo desc, p.titulo asc
            """)
     List<Producto> buscar(@Param("q") String q, @Param("cat") long cat,
                           @Param("soloActivos") boolean soloActivos);

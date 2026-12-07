@@ -4,6 +4,7 @@ import com.utp.libreria.model.Categoria;
 import com.utp.libreria.service.CategoriaService;
 import com.utp.libreria.service.NegocioException;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,6 +17,7 @@ import java.util.Map;
 /** M04 - Categorías (RF16). Solo Administrador. */
 @Controller
 @RequestMapping("/categorias")
+@PreAuthorize("hasRole('ADMIN')")
 public class CategoriaController {
 
     private final CategoriaService servicio;

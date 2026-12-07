@@ -3,6 +3,7 @@ package com.utp.libreria.web;
 import com.utp.libreria.service.NegocioException;
 import com.utp.libreria.service.UsuarioService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /** M11 - Usuarios y roles (RF15). Solo Administrador (TC07). */
 @Controller
 @RequestMapping("/usuarios")
+@PreAuthorize("hasRole('ADMIN')")
 public class UsuarioController {
 
     private final UsuarioService servicio;

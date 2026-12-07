@@ -18,10 +18,10 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     @Query("""
            select v from Venta v
            where v.fecha >= :desde and v.fecha < :hasta
-             and v.nroComprobante like concat('%', :nro, '%')
-             and (:cliente = '' or (v.cliente is not null
-                  and (lower(v.cliente.nombre) like lower(concat('%', :cliente, '%'))
-                       or coalesce(v.cliente.documento, '') like concat('%', :cliente, '%'))))
+             and v.nroComprobante like concat('%', coalesce(:nro, ''), '%')
+             and (coalesce(:cliente, '') = '' or (v.cliente is not null
+                  and (lower(v.cliente.nombre) like lower(concat('%', coalesce(:cliente, ''), '%'))
+                       or coalesce(v.cliente.documento, '') like concat('%', coalesce(:cliente, ''), '%'))))
            order by v.fecha desc
            """)
     List<Venta> buscar(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta,

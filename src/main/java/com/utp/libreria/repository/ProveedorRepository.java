@@ -15,8 +15,8 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
 
     @Query("""
            select p from Proveedor p
-           where lower(p.razonSocial) like lower(concat('%', :q, '%'))
-              or p.ruc like concat('%', :q, '%')
+           where lower(p.razonSocial) like lower(concat('%', coalesce(:q, ''), '%'))
+              or p.ruc like concat('%', coalesce(:q, ''), '%')
            order by p.razonSocial
            """)
     List<Proveedor> buscar(@Param("q") String q);

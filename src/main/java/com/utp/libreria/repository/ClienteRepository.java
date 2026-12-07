@@ -13,8 +13,9 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     @Query("""
            select c from Cliente c
-           where lower(c.nombre) like lower(concat('%', :q, '%'))
-              or coalesce(c.documento, '') like concat('%', :q, '%')
+           where lower(c.nombre) like lower(concat('%', coalesce(:q, ''), '%'))
+              or coalesce(c.documento, '') like concat('%', coalesce(:q, ''), '%')
+              or lower(coalesce(c.correo, '')) like lower(concat('%', coalesce(:q, ''), '%'))
            order by c.nombre
            """)
     List<Cliente> buscar(@Param("q") String q);

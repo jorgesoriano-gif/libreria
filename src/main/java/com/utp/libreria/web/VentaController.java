@@ -8,7 +8,10 @@ import com.utp.libreria.service.NegocioException;
 import com.utp.libreria.service.VentaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,6 +25,7 @@ import java.util.Map;
 /** M07 Nueva venta, M08 Comprobante y M09 Historial. Vendedor y Administrador. */
 @Controller
 @RequestMapping("/ventas")
+@PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
 public class VentaController {
 
     private static final Logger log = LoggerFactory.getLogger(VentaController.class);
@@ -45,8 +49,9 @@ public class VentaController {
 
     @GetMapping("/nueva")
     public String nueva(@RequestParam(defaultValue = "") String q, Model model) {
+        String cleanQ = StringUtils.left(StringUtils.normalizeSpace(q), 100);
         model.addAttribute("q", q);
-        model.addAttribute("resultados", productos.buscar(q.trim(), 0, true));
+        model.addAttribute("resultados", productos.buscar(cleanQ, 0, true));
         model.addAttribute("catalogo", productos.findByActivoTrueOrderByTitulo());
         model.addAttribute("items", carrito.getItems());
         model.addAttribute("total", carrito.getTotal());
@@ -67,7 +72,7 @@ public class VentaController {
                 producto = productos.findById(productoId).orElse(null);
             }
             if (producto == null && codigoOProducto != null && !codigoOProducto.isBlank()) {
-                String input = codigoOProducto.trim();
+                String input = StringUtils.left(StringUtils.normalizeSpace(codigoOProducto), 150);
                 // El datalist envía "CODIGO - Título", separar por " - "
                 String codigo = input.contains(" - ") ? input.substring(0, input.indexOf(" - ")).trim() : input;
                 producto = productos.findByCodigo(codigo)
@@ -109,6 +114,9 @@ public class VentaController {
                             @RequestParam(defaultValue = "EFECTIVO") String metodoPago,
                             @RequestParam(required = false) java.math.BigDecimal montoPagado,
                             Authentication auth, RedirectAttributes ra) {
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null) {
+            throw new AccessDeniedException("Sesión no válida.");
+        }
         try {
             Venta venta = servicio.registrar(clienteId, auth.getName(), tipoComprobante, metodoPago, montoPagado, carrito.getItems());
             carrito.vaciar();
@@ -131,6 +139,9 @@ public class VentaController {
             @RequestParam(defaultValue = "EFECTIVO") String metodoPago,
             @RequestParam(required = false) java.math.BigDecimal montoPagado,
             Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null) {
+            throw new AccessDeniedException("Sesión no válida.");
+        }
         try {
             Venta venta = servicio.registrar(clienteId, auth.getName(), tipoComprobante, metodoPago, montoPagado, carrito.getItems());
             carrito.vaciar();
@@ -174,7 +185,9 @@ public class VentaController {
                             @RequestParam(required = false) Long ver, Model model) {
         LocalDate d = desde == null ? LocalDate.of(2000, 1, 1) : desde;
         LocalDate h = hasta == null ? LocalDate.of(2999, 1, 1) : hasta;
-        List<Venta> lista = ventas.buscar(d.atStartOfDay(), h.plusDays(1).atStartOfDay(), nro.trim(), cliente.trim());
+        String cleanNro = StringUtils.left(StringUtils.normalizeSpace(nro), 30);
+        String cleanCliente = StringUtils.left(StringUtils.normalizeSpace(cliente), 100);
+        List<Venta> lista = ventas.buscar(d.atStartOfDay(), h.plusDays(1).atStartOfDay(), cleanNro, cleanCliente);
         model.addAttribute("ventas", lista);
         model.addAttribute("desde", desde);
         model.addAttribute("hasta", hasta);

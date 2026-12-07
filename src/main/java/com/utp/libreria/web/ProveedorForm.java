@@ -1,6 +1,7 @@
 package com.utp.libreria.web;
 
 import com.utp.libreria.model.Proveedor;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.Size;
 public class ProveedorForm {
     private Long id;
 
+    @NotBlank(message = "El RUC es obligatorio.")
     @Pattern(regexp = "^\\d{11}$", message = "El RUC debe tener 11 dígitos.")
     private String ruc;
 
@@ -16,8 +18,10 @@ public class ProveedorForm {
     private String razonSocial;
 
     @Size(max = 20, message = "El teléfono admite hasta 20 caracteres.")
+    @Pattern(regexp = "^[0-9+\\-\\s()]*$", message = "El teléfono solo admite números, espacios, guiones o paréntesis.")
     private String telefono;
 
+    @Email(message = "El correo no tiene un formato válido.")
     @Size(max = 120, message = "El correo admite hasta 120 caracteres.")
     private String correo;
 
